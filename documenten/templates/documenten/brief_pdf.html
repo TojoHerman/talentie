@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: A4; margin: 20mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; }
+    .lh-top { display:flex; align-items:center; gap:12px; }
+    .lh-name { font-weight: 800; font-size: 16px; }
+    .lh-sub { font-size: 11px; }
+    .lh-verse { font-size: 10px; font-style: italic; }
+    .hr { height:1px; background:#999; margin:8px 0 12px; }
+    .meta { margin: 12px 0 18px; }
+    .meta div { margin: 2px 0; }
+    .content p { line-height: 1.35; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="lh-top">
+    <!-- Swap with your static logo if desired -->
+    <img src="{{ request.build_absolute_uri }}static/core/images/logo.png"
+         alt="" width="40" height="40" onerror="this.style.display='none'">
+    <div>
+      <div class="lh-name">Gadoe Talentie | God’s Talent</div>
+      <div class="lh-sub">Tel. / Whatsapp: (+597) 8762384 / (+597) 8790859</div>
+      <div class="lh-verse">“Each of you should use whatever gift you have received to serve others” — 1 Peter 4:10</div>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="lh-sub" style="display:flex; justify-content:space-between;">
+    <div>S. Soerdjbaliestraat # 42 | Wanica – Suriname</div>
+    <div>facebook.com/gadoetalentie</div>
+  </div>
+
+  <div class="meta">
+    {% if datum %}<div><strong>Datum:</strong> {{ datum }}</div>{% endif %}
+    {% if aan %}<div><strong>Aan:</strong> {{ aan }}</div>{% endif %}
+    {% if onderwerp %}<div><strong>Onderwerp:</strong> {{ onderwerp }}</div>{% endif %}
+  </div>
+
+  <div class="content">
+    {{ inhoud_html|safe }}
+  </div>
+</body>
+</html>

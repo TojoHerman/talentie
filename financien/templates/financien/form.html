@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block title %}{% if mode == "bewerken" %}Transactie bewerken{% else %}Nieuwe transactie{% endif %}{% endblock %}
+{% block content %}
+  <h2 class="text-xl font-semibold mb-4">
+    {% if mode == "bewerken" %}Transactie bewerken{% else %}Nieuwe transactie{% endif %}
+  </h2>
+
+  <form method="post" enctype="multipart/form-data" class="space-y-4 max-w-2xl">
+    {% csrf_token %}
+    <div><label class="block mb-1">Datum</label>{{ form.datum }}</div>
+    <div><label class="block mb-1">Type</label>{{ form.type }}</div>
+    <div><label class="block mb-1">Categorie</label>{{ form.categorie }}</div>
+    <div><label class="block mb-1">Bedrag (SRD)</label>{{ form.bedrag_srd }}</div>
+    <div><label class="block mb-1">Omschrijving</label>{{ form.omschrijving }}</div>
+    <div><label class="block mb-1">Koppel aan Bediening</label>{{ form.bediening }}</div>
+    <div><label class="block mb-1">Bewijs (bon/factuur)</label>{{ form.bewijs }}</div>
+
+    <div class="flex gap-2">
+      <button class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-4 py-2 font-semibold">Opslaan</button>
+      <a href="{% url 'financien:transactie_lijst' %}" class="underline">Annuleren</a>
+    </div>
+  </form>
+{% endblock %}

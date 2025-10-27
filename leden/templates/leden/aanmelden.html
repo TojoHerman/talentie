@@ -1,0 +1,159 @@
+{% extends "core/base.html" %}
+{% block title %}Aanmeldformulier{% endblock %}
+{% block content %}
+
+{% load form_extras %}
+
+<h2 class="text-xl font-semibold mb-4">Aanmeldformulier</h2>
+
+<style>
+  /* Signature look for the “handtekening_naam” field */
+  .signature-look {
+    font-family: "Dancing Script", "Pacifico", "Bradley Hand", "Segoe Script", cursive;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+  }
+  /* 3 checkboxes behaving like a single choice */
+  .staat-box { display:flex; gap: 16px; align-items:center; flex-wrap:wrap; }
+  .staat-box label { display:flex; align-items:center; gap:6px; }
+</style>
+
+{% if form.errors or form.non_field_errors %}
+  <div class="rounded-lg bg-red-600/20 border border-red-600/40 p-3 mb-4">
+    {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+    <ul class="mt-2 space-y-1">
+      {% for field in form %}
+        {% for err in field.errors %}
+          <li><strong>{{ field.label }}:</strong> {{ err }}</li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+
+<form method="post" enctype="multipart/form-data" class="space-y-6">
+  {% csrf_token %}
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block mb-1">Voornaam</label>{{ form.voornaam }}
+    </div>
+    <div>
+      <label class="block mb-1">Achternaam</label>{{ form.achternaam }}
+    </div>
+
+    <div>
+  <label class="block mb-1">Geboorte datum</label>{{ form.geboortedatum }}
+    </div>
+
+    <div>
+  <label>Adres</label> {{ form.adres }}
+</div>
+<div>
+  <label>Telefoon</label> {{ form.telefoon }}
+</div>
+
+    <div>
+      <label class="block mb-1">E-mail (optioneel)</label>{{ form.email }}
+    </div>
+    <div>
+      <label class="block mb-1">Gemeente</label>{{ form.gemeente }}
+    </div>
+
+    <div>
+      <label class="block mb-1">Leiding gevende</label>{{ form.leiding_gevende }}
+    </div>
+    <div>
+      <label class="block mb-1">Beroep / Studie</label>{{ form.beroep_studie }}
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="block mb-1">Reden tot inschrijving</label>{{ form.reden_tot_inschrijving }}
+    </div>
+    <div class="sm:col-span-2">
+      <label class="block mb-1">Wat wilt u doen in de groep?</label>{{ form.wens_in_groep }}
+    </div>
+
+    <div>
+  <label class="block mb-1">Lid vanaf</label>{{ form.startdatum }}
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="block mb-1">Was u eerder lid v/e groep? Zo ja, welke?</label>{{ form.eerder_lid_van }}
+    </div>
+    <div class="sm:col-span-2">
+      <label class="block mb-1">Wat deed u in de groep?</label>{{ form.deed_in_groep }}
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="block mb-1">Bediening in de gemeente</label>{{ form.bediening_in_gemeente }}
+    </div>
+    <div class="sm:col-span-2">
+      <label class="block mb-1">Dienstdagen en tijden</label>{{ form.dienstdagen_tijden }}
+    </div>
+
+    {# Burgerlijke staat: 3 "checkboxes" acting as single choice #}
+    {{ form.burgerlijke_staat }} {# hidden real field #}
+    <div class="sm:col-span-2">
+      <label class="block mb-1 font-semibold">Burgerlijke staat</label>
+      <div class="staat-box">
+        <label><input type="checkbox" class="bs-option" value="GEHUWD"> Gehuwd</label>
+        <label><input type="checkbox" class="bs-option" value="ONGEHUWD"> Ongehuwd</label>
+        <label><input type="checkbox" class="bs-option" value="CONCUBINAAT"> Concubinaat</label>
+      </div>
+      <p class="text-xs opacity-80 mt-1">Kies één optie.</p>
+    </div>
+  </div>
+
+  <hr class="border-white/20">
+
+  <p class="mt-2">
+    Bij deze gaat ondergetekende akkoord met de aan hem/haar gepresenteerde, mondelinge en/of schriftelijke
+    voorwaarden van de organisatie.
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2 items-end">
+    <div>
+      <label class="block mb-1">Paramaribo d.d.</label>
+      {{ form.paramaribo_datum }}
+    </div>
+    <div>
+      <label class="block mb-1">Handtekening</label>
+      {{ form.handtekening_naam|add_class:"signature-look" }}
+      {# If you don't use add_class filter, use JS below to add the class #}
+    </div>
+  </div>
+
+  <div class="flex gap-2">
+    <button class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-4 py-2 font-semibold">Aanmelden</button>
+    <a href="{% url 'dashboard' %}" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-2">← Terug</a>
+  </div>
+</form>
+
+<script>
+  // If you don't have a template filter add_class, add the class here:
+  (function(){
+    var sig = document.getElementById("id_handtekening_naam");
+    if (sig) sig.classList.add("signature-look");
+
+    // Burgerlijke staat: make checkboxes act like radio (single choice) and sync to hidden field
+    const hidden = document.getElementById("id_burgerlijke_staat");
+    const boxes = document.querySelectorAll(".bs-option");
+
+    // Pre-check from hidden initial value
+    if (hidden && hidden.value){
+      boxes.forEach(b => { if (b.value === hidden.value) b.checked = true; });
+    }
+
+    boxes.forEach(box => {
+      box.addEventListener("change", () => {
+        // uncheck all others
+        boxes.forEach(b => { if (b !== box) b.checked = false; });
+        // set hidden value (or empty if all unchecked)
+        hidden.value = box.checked ? box.value : "";
+      });
+    });
+  })();
+</script>
+{% endblock %}

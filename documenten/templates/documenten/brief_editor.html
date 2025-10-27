@@ -1,0 +1,110 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{% if b %}Brief bewerken{% else %}Nieuwe brief{% endif %}{% endblock %}
+
+{% block content %}
+<h2 class="text-xl font-semibold mb-4">{% if b %}Brief bewerken{% else %}Nieuwe brief{% endif %}</h2>
+
+<style>
+  .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; background: white; color: black;
+           padding: 18mm 18mm 22mm 18mm; border-radius: 8px; }
+  @media print { body{background:white;} .actions, header.site-header { display:none!important; }
+                 .sheet { box-shadow:none; border:0; } }
+  .lh-top { display:flex; align-items:center; gap:12px; }
+  .lh-name { font-weight: 800; font-size: 18px; letter-spacing:.3px; }
+  .lh-sub { font-size: 12px; opacity:.85; }
+  .lh-verse { font-size: 11px; opacity:.8; font-style: italic; }
+  .hr { height:1px; background:#999; margin:10px 0 14px; opacity:.6; }
+  .field { margin-bottom: 10px; }
+  input[type="text"], input[type="date"] { width:100%; border:1px solid #d1d5db; border-radius:8px;
+      padding:8px 10px; color:#111; outline:none; }
+  .editor-toolbar button { border:1px solid rgba(255,255,255,.2); border-radius:8px; padding:6px 10px;
+      background:rgba(255,255,255,.1); }
+  .editor { min-height: 120mm; border:1px solid #d1d5db; border-radius:10px; padding:12px; color:#111; background:#fff; }
+  .editor:focus { outline:none; }
+</style>
+
+<div class="actions mb-4 flex flex-wrap gap-2">
+  <button onclick="window.print()" class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-3 py-2 font-semibold">
+    Print / Save as PDF
+  </button>
+
+  {% if b %}
+    <a href="{% url 'documenten:brief_pdf_by_id' b.pk %}"
+       class="rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-2 font-semibold">
+      Download PDF
+    </a>
+  {% endif %}
+
+  <button form="saveForm"
+          class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-2">
+    Opslaan
+  </button>
+
+  <a href="{% url 'documenten:documenten_lijst' %}" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-2">
+    ← Terug naar Documenten
+  </a>
+</div>
+
+<form id="saveForm" method="post" action="{% url 'documenten:brief_opslaan' %}">
+  {% csrf_token %}
+  {% if b %}<input type="hidden" name="pk" value="{{ b.pk }}">{% endif %}
+  <input type="hidden" name="inhoud_html" id="hidden_html">
+
+  <div class="sheet">
+    <!-- Letterhead -->
+    <div class="lh-top">
+      <img src="{% static 'core/images/logo.png' %}" alt="Logo" width="80" height="80"
+           style="border-radius:12px; object-fit:contain;">
+      <div>
+        <div class="lh-name">Gadoe Talentie | God’s Talent</div>
+        <div class="lh-sub">Tel. / Whatsapp: (+597) 8762384 / (+597) 8790859</div>
+        <div class="lh-verse">“Each of you should use whatever gift you have received to serve others” — 1 Peter 4:10</div>
+      </div>
+    </div>
+    <div class="hr"></div>
+    <div class="lh-sub" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <div>S. Soerdjbaliestraat # 42 | Wanica – Suriname</div>
+      <div>facebook.com/gadoetalentie</div>
+    </div>
+
+    <!-- Meta -->
+    <div class="field" style="margin-top:18px;">
+      <label class="block text-sm opacity-80">Datum</label>
+      <input type="date" id="f_datum" name="datum" value="{{ init_datum }}">
+    </div>
+    <div class="field">
+      <label class="block text-sm opacity-80">Aan (geadresseerde)</label>
+      <input type="text" id="f_aan" name="aan" value="{{ init_aan }}" placeholder="Naam / Organisatie">
+    </div>
+    <div class="field">
+      <label class="block text-sm opacity-80">Onderwerp</label>
+      <input type="text" id="f_onderwerp" name="onderwerp" value="{{ init_onderwerp }}" placeholder="Onderwerp…">
+    </div>
+
+    <!-- Toolbar -->
+    <div class="editor-toolbar my-2 flex gap-2">
+      <button type="button" onclick="cmd('bold')"><b>B</b></button>
+      <button type="button" onclick="cmd('italic')"><i>I</i></button>
+      <button type="button" onclick="cmd('underline')"><u>U</u></button>
+      <button type="button" onclick="cmd('insertUnorderedList')">• Lijst</button>
+      <button type="button" onclick="cmd('insertOrderedList')">1. Lijst</button>
+    </div>
+
+    <!-- Editable body -->
+    <div id="editor" class="editor" contenteditable="true">{{ init_inhoud|safe }}</div>
+  </div>
+</form>
+
+<script>
+  function cmd(name){ document.execCommand(name, false, null); }
+
+  // Put editor HTML into hidden field before submitting
+  const saveForm = document.getElementById("saveForm");
+  if (saveForm){
+    saveForm.addEventListener("submit", function(){
+      document.getElementById("hidden_html").value = document.getElementById("editor").innerHTML;
+    });
+  }
+</script>
+{% endblock %}

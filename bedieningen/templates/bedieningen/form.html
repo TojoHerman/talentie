@@ -1,0 +1,121 @@
+{% extends "core/base.html" %}
+{% block title %}{% if mode == "bewerken" %}Bediening bewerken{% else %}Nieuwe bediening{% endif %}{% endblock %}
+
+{% block content %}
+  <h2 class="text-xl font-semibold mb-4">
+    {% if mode == "bewerken" %}Bediening bewerken{% else %}Nieuwe bediening{% endif %}
+  </h2>
+
+  <form method="post" class="space-y-4 max-w-2xl mb-8" id="bediening-form">
+    {% csrf_token %}
+    <div><label class="block mb-1">Datum</label>{{ form.datum }}</div>
+    <div><label class="block mb-1">Tijd</label>{{ form.tijd }}</div>
+    <div><label class="block mb-1">Event naam</label>{{ form.event_naam }}</div>
+    <div><label class="block mb-1">Locatie</label>{{ form.locatie }}</div>
+    <div><label class="block mb-1">Opmerkingen</label>{{ form.opmerkingen }}</div>
+
+    
+  <!-- Dual-list UI voor leden -->
+  <div>
+    <label class="block mb-2 font-semibold">Leden kiezen voor deze bediening</label>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- LEFT: beschikbaar -->
+      <div class="rounded-xl bg-white/10 p-3">
+        <div class="text-sm opacity-80 mb-1">Beschikbare leden</div>
+        <input type="text" id="filter-left"
+               class="w-full rounded-lg px-3 py-2 text-black mb-2"
+               placeholder="Zoek...">
+        <select id="leden-left" multiple size="12"
+                class="w-full rounded-lg border border-gray-300 px-2 py-2 text-black">
+          {% for lid in leden_beschikbaar %}
+            <option value="{{ lid.id }}">{{ lid.achternaam }}, {{ lid.voornaam }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- MIDDLE: controls -->
+      <div class="flex flex-col items-center justify-center gap-2">
+        <button type="button" id="btn-right"
+                class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-3 py-2 font-semibold">&gt;</button>
+        <button type="button" id="btn-left"
+                class="rounded-lg bg-[var(--rood)] hover:bg-red-700 px-3 py-2 font-semibold">&lt;</button>
+        <button type="button" id="btn-right-all"
+                class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-3 py-2 font-semibold mt-4">&gt;&gt;</button>
+        <button type="button" id="btn-left-all"
+                class="rounded-lg bg-[var(--rood)] hover:bg-red-700 px-3 py-2 font-semibold">&lt;&lt;</button>
+      </div>
+
+      <!-- RIGHT: geselecteerd -->
+      <div class="rounded-xl bg-white/10 p-3">
+        <div class="text-sm opacity-80 mb-1">Geselecteerd voor bediening</div>
+        <input type="text" id="filter-right"
+               class="w-full rounded-lg px-3 py-2 text-black mb-2"
+               placeholder="Zoek...">
+        <!-- This is the field Django reads -->
+        <select id="leden-right" name="leden" multiple size="12"
+                class="w-full rounded-lg border border-gray-300 px-2 py-2 text-black">
+          {% for lid in leden_geselecteerd %}
+            <option value="{{ lid.id }}" selected>{{ lid.achternaam }}, {{ lid.voornaam }}</option>
+          {% endfor %}
+        </select>
+        <div class="text-xs opacity-70 mt-2">Tip: dubbelklik om te verplaatsen</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function moveSelected(from, to) {
+      const src = document.getElementById(from);
+      const dst = document.getElementById(to);
+      Array.from(src.selectedOptions).forEach(opt => {
+        if (!Array.from(dst.options).some(o => o.value === opt.value)) {
+          dst.add(opt.cloneNode(true));
+        }
+        opt.remove();
+      });
+    }
+    function moveAll(from, to) {
+      const src = document.getElementById(from);
+      const dst = document.getElementById(to);
+      Array.from(src.options).forEach(opt => {
+        if (!Array.from(dst.options).some(o => o.value === opt.value)) {
+          dst.add(opt.cloneNode(true));
+        }
+        opt.remove();
+      });
+    }
+    function filterSelect(id, query) {
+      const sel = document.getElementById(id);
+      const q = query.toLowerCase();
+      Array.from(sel.options).forEach(o => {
+        o.hidden = q && !o.textContent.toLowerCase().includes(q);
+      });
+    }
+
+    document.getElementById('btn-right').addEventListener('click', () => moveSelected('leden-left','leden-right'));
+    document.getElementById('btn-left').addEventListener('click', () => moveSelected('leden-right','leden-left'));
+    document.getElementById('btn-right-all').addEventListener('click', () => moveAll('leden-left','leden-right'));
+    document.getElementById('btn-left-all').addEventListener('click', () => moveAll('leden-right','leden-left'));
+
+    document.getElementById('leden-left').addEventListener('dblclick', () => moveSelected('leden-left','leden-right'));
+    document.getElementById('leden-right').addEventListener('dblclick', () => moveSelected('leden-right','leden-left'));
+
+    document.getElementById('filter-left').addEventListener('input', e => filterSelect('leden-left', e.target.value));
+    document.getElementById('filter-right').addEventListener('input', e => filterSelect('leden-right', e.target.value));
+
+    const formEl = document.getElementById('bediening-form');
+    if (formEl) {
+      formEl.addEventListener('submit', () => {
+        const right = document.getElementById('leden-right');
+        Array.from(right.options).forEach(o => o.selected = true);
+      });
+    }
+  </script>
+
+
+    <button class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-4 py-2 font-semibold">Opslaan</button>
+    <a href="{% url 'bedieningen:bediening_lijst' %}" class="ml-2 underline">Annuleren</a>
+  </form>
+
+{% endblock %}

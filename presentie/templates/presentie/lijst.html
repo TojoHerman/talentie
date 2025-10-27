@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+{% block title %}Presentie{% endblock %}
+{% load dicttools %}
+
+{% block content %}
+<h2 class="text-xl font-semibold mb-3 text-red-600">Presentie (Oefeningen)</h2>
+
+{# Legend #}
+<div class="rounded-xl bg-white/10 p-4 mb-4">
+  <div class="font-semibold mb-1">Legenda</div>
+  <div class="text-sm flex flex-wrap gap-4">
+    <span><strong>X</strong> = Aanwezig</span>
+    <span><strong>Z</strong> = Ziekte</span>
+    <span><strong>OA</strong> = Onwettig Afwezig</span>
+    <span><strong>AG</strong> = Afwezig Gemeld</span>
+  </div>
+</div>
+
+{# Month switcher #}
+<form method="get" class="flex items-center gap-2 mb-4">
+  <label>Jaar</label>
+  <input type="number" name="jaar" value="{{ year }}" class="rounded-lg px-3 py-2 text-black w-24">
+  <label>Maand</label>
+  <input type="number" name="maand" min="1" max="12" value="{{ month }}" class="rounded-lg px-3 py-2 text-black w-20">
+  <button class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-3 py-2 font-semibold">Toon</button>
+</form>
+
+{# Grid form #}
+<form method="post" class="overflow-x-auto">
+  {% csrf_token %}
+
+  <style>
+    .prs thead tr { background: #8b5e3c; color: #fff; }      /* brown header */
+    .prs th, .prs td { border-right: 1px solid rgba(255,255,255,.2); }
+    .prs th:last-child, .prs td:last-child { border-right: 0; }
+    .prs tbody tr { background: rgba(16,185,129,.12); }      /* soft green rows */
+    .prs tbody tr:nth-child(even) { background: rgba(16,185,129,.18); }
+    .prs tbody td input[type=text] {
+      width: 4.5rem; text-align: center;
+      border-radius: .5rem; border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.9); color: #111; padding: .25rem .5rem;
+    }
+  </style>
+
+  <style>
+  .presentie-input {
+    font-weight: bold;       /* bold text */
+    text-transform: uppercase; /* display uppercase letters */
+  }
+</style>
+
+
+  <table class="prs w-full text-left rounded-xl border border-white/10">
+    <thead>
+      <tr>
+        <th class="py-2 px-3">Lid \ Datum</th>
+        {% for d in sundays %}
+          <th class="py-2 px-3 whitespace-nowrap">{{ d.datum|date:"DATE_FORMAT" }}</th>
+        {% empty %}
+          <th class="py-2 px-3">Geen zondagen</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+  {% for l in leden %}
+    <tr class="border-t border-white/10">
+      <td class="py-2 px-3 whitespace-nowrap">{{ l.achternaam }}, {{ l.voornaam }}</td>
+      {% for d in sundays %}
+        {% cell_get cell l.id d.id as a %}
+        <td class="py-2 px-3">
+          <input type="text"
+            name="att_{{ l.id }}_{{ d.id }}"
+            value="{{ a.code|default_if_none:'' }}"
+            maxlength="3"
+            class="presentie-input">
+        </td>
+      {% endfor %}
+    </tr>
+  {% empty %}
+    <tr><td class="py-3 px-3">Geen leden gevonden.</td></tr>
+  {% endfor %}
+</tbody>
+  </table>
+
+  <div class="mt-4 flex gap-2">
+    <button class="rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2 font-semibold">
+      Opslaan
+    </button>
+  </div>
+</form>
+{% endblock %}

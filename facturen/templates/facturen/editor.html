@@ -1,0 +1,132 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{% if f %}{{ f.type }} bewerken{% else %}Nieuwe offerte/factuur{% endif %}{% endblock %}
+{% block content %}
+<h2 class="text-xl font-semibold mb-4">{% if f %}{{ f.type }} bewerken{% else %}Nieuwe offerte/factuur{% endif %}</h2>
+
+<form id="saveForm" method="post" action="{% url 'facturen:factuur_opslaan' %}">
+  {% csrf_token %}{% if f %}<input type="hidden" name="pk" value="{{ f.pk }}">{% endif %}
+
+  <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-sm opacity-80">Type</label>
+      <select name="type" class="rounded-lg px-3 py-2 text-black">
+        <option value="OFFERTE" {% if init.type == "OFFERTE" %}selected{% endif %}>Offerte</option>
+        <option value="FACTUUR" {% if init.type == "FACTUUR" %}selected{% endif %}>Factuur</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm opacity-80">Nummer</label>
+      <input type="text" name="nummer" value="{{ init.nummer }}" class="rounded-lg px-3 py-2 text-black">
+    </div>
+    <div>
+      <label class="block text-sm opacity-80">Datum</label>
+      <input type="date" name="datum" value="{{ init.datum }}" class="rounded-lg px-3 py-2 text-black">
+    </div>
+    <div>
+      <label class="block text-sm opacity-80">Aan</label>
+      <input type="text" name="aan_naam" value="{{ init.aan_naam }}" class="rounded-lg px-3 py-2 text-black">
+    </div>
+    <div class="sm:col-span-2">
+      <label class="block text-sm opacity-80">Onderwerp</label>
+      <input type="text" name="onderwerp" value="{{ init.onderwerp }}" class="rounded-lg px-3 py-2 text-black">
+    </div>
+  </div>
+
+  <style>
+    .tgrid thead tr { background:#8b5e3c; color:#fff; }
+    .tgrid th, .tgrid td { border-right:1px solid rgba(255,255,255,.2); }
+    .tgrid tbody tr { background:rgba(16,185,129,.12); }
+    .tgrid tbody tr:nth-child(even){ background:rgba(16,185,129,.18); }
+    .tgrid input[type=text] { width:100%; border:1px solid #d1d5db; border-radius:8px; padding:.4rem .5rem; color:#111; }
+  </style>
+
+  <div class="overflow-x-auto rounded-xl border border-white/10 mb-3">
+    <table class="tgrid w-full text-left" id="regels">
+      <thead>
+        <tr>
+          <th class="py-2 px-3">Omschrijving</th>
+          <th class="py-2 px-3" style="width:160px;">Bedrag (SRD)</th>
+          <th class="py-2 px-3" style="width:80px;">&nbsp;</th>
+        </tr>
+      </thead>
+      <tbody id="regelBody">
+        {% for r in regels %}
+        <tr>
+          <td class="py-2 px-3"><input type="text" name="r_desc_{{ forloop.counter0 }}" value="{{ r.omschrijving }}"></td>
+          <td class="py-2 px-3"><input type="text" name="r_amt_{{ forloop.counter0 }}" value="{{ r.bedrag_srd }}"></td>
+          <td class="py-2 px-3"><button type="button" onclick="delRow(this)">✕</button></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td class="py-2 px-3"><input type="text" name="r_desc_0" placeholder="Workshop d.d. …"></td>
+          <td class="py-2 px-3"><input type="text" name="r_amt_0" placeholder="7700"></td>
+          <td class="py-2 px-3"><button type="button" onclick="delRow(this)">✕</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th class="py-2 px-3 text-right">Totaal te ontvangen</th>
+          <th class="py-2 px-3"><input type="text" id="totField" readonly class="text-right"></th>
+          <th></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="mb-3">
+    <button type="button" onclick="addRow()" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-2">+ Regel</button>
+  </div>
+
+  <div class="mb-4">
+    <label class="block text-sm opacity-80">Opmerking (onderaan)</label>
+    <textarea name="opmerking" rows="3" class="w-full rounded-lg px-3 py-2 text-black">{{ init.opmerking }}</textarea>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+    <div>
+      <label class="block text-sm opacity-80">Ondertekenaar</label>
+      <input type="text" name="ondertekenaar_naam" value="{{ init.ondertekenaar_naam }}" class="rounded-lg px-3 py-2 text-black">
+    </div>
+    <div>
+      <label class="block text-sm opacity-80">Functie</label>
+      <input type="text" name="ondertekenaar_rol" value="{{ init.ondertekenaar_rol }}" class="rounded-lg px-3 py-2 text-black">
+    </div>
+  </div>
+
+  <div class="flex gap-2">
+    <button class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-4 py-2 font-semibold">Opslaan</button>
+    {% if f %}
+      <a href="{% url 'facturen:factuur_pdf' f.pk %}" class="rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2 font-semibold">PDF</a>
+    {% endif %}
+    <a href="{% url 'facturen:factuur_lijst' %}" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-2">← Terug</a>
+  </div>
+</form>
+
+<script>
+  function addRow(){
+    const idx = document.querySelectorAll('#regelBody tr').length;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="py-2 px-3"><input type="text" name="r_desc_${idx}" placeholder=""></td>
+      <td class="py-2 px-3"><input type="text" name="r_amt_${idx}" placeholder="0"></td>
+      <td class="py-2 px-3"><button type="button" onclick="delRow(this)">✕</button></td>`;
+    document.getElementById('regelBody').appendChild(tr);
+    recalc();
+  }
+  function delRow(btn){
+    const tr = btn.closest('tr'); tr.remove(); recalc();
+  }
+  function recalc(){
+    let sum = 0;
+    document.querySelectorAll('#regelBody input[name^="r_amt_"]').forEach(i=>{
+      const v = (i.value || '').replace(',', '.');
+      sum += parseFloat(v) || 0;
+    });
+    document.getElementById('totField').value = sum.toFixed(2);
+  }
+  document.getElementById('regelBody').addEventListener('input', recalc);
+  window.addEventListener('load', recalc);
+</script>
+{% endblock %}

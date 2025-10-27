@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: A4; margin: 16mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color:#000; }
+    .lh-top { display:flex; align-items:center; gap:12px; }
+    .lh-name { font-weight:800; font-size:16px; }
+    .lh-sub { font-size:11px; }
+    .lh-verse { font-size:10px; font-style:italic; }
+    .hr { height:1px; background:#999; margin:8px 0 12px; }
+    table { width:100%; border-collapse:collapse; }
+    thead th { background:#8b5e3c; color:#fff; padding:6px 8px; text-align:left; }
+    tbody td { background:#f0f7f4; padding:6px 8px; border-bottom:1px solid #ddd; }
+    tfoot th, tfoot td { padding:8px; }
+    .right { text-align:right; }
+  </style>
+</head>
+<body>
+  <!-- Letterhead (same tone as your sample) -->
+  <div class="lh-top">
+    <img src="{{ request.build_absolute_uri }}static/core/images/logo.png" alt="" width="42" height="42" onerror="this.style.display='none'">
+    <div>
+      <div class="lh-name">Gadoe Talentie | God’s Talent</div>
+      <div class="lh-sub">Tel. / Whatsapp: (+597) 8762384 / (+597) 8790859</div>
+      <div class="lh-verse">“Each of you should use whatever gift you have received to serve others” — 1 Peter 4:10</div>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="lh-sub" style="display:flex; justify-content:space-between;">
+    <div>S. Soerdjbaliestraat # 42 | Wanica – Suriname</div>
+    <div>facebook.com/gadoetalentie</div>
+  </div>
+
+  <h2 style="margin:14px 0 6px;">{{ f.type|title }}</h2>
+  <div style="margin-bottom:10px;">
+    {% if f.nummer %}<div><strong>Nr:</strong> {{ f.nummer }}</div>{% endif %}
+    <div><strong>Datum:</strong> {{ f.datum|date:"DATE_FORMAT" }}</div>
+    <div><strong>Aan:</strong> {{ f.aan_naam }}</div>
+    {% if f.onderwerp %}<div><strong>Onderwerp:</strong> {{ f.onderwerp }}</div>{% endif %}
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Omschrijving</th><th class="right">Bedrag (SRD)</th></tr>
+    </thead>
+    <tbody>
+      {% for r in regels %}
+        <tr><td>{{ r.omschrijving }}</td><td class="right">{{ r.bedrag_srd|floatformat:2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th class="right">Totaal te ontvangen</th>
+          <th class="right">
+            {{ totaal|floatformat:2 }}
+          </th></tr>
+    </tfoot>
+  </table>
+
+  {% if f.opmerking %}
+    <p style="margin-top:10px; font-size:12px;"><em>{{ f.opmerking }}</em></p>
+  {% endif %}
+
+  <div style="margin-top:24px;">
+    <div>{{ f.datum|date:"DATE_FORMAT" }}</div>
+    <div><strong>{{ f.ondertekenaar_naam }}</strong></div>
+    <div>({{ f.ondertekenaar_rol }})</div>
+  </div>
+</body>
+</html>

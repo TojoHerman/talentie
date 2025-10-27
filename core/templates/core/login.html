@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% load cms_extras %}
+
+{% block title %}Inloggen - {{ SITE_NAME|default:"Gadoe Talentie CMS" }}{% endblock %}
+
+{% block content %}
+  <div class="min-h-[70vh] flex items-center justify-center">
+    <div class="w-full max-w-md bg-white/95 text-black rounded-2xl shadow-2xl p-6">
+      {% next_module_label as next_label %}
+      <h2 class="text-2xl font-bold mb-1">
+        Inloggen{% if next_label %} voor {{ next_label }}{% endif %}
+      </h2>
+      <p class="text-sm text-gray-600 mb-6">
+        {% if next_label %}Je probeert {{ next_label }} te openen.{% else %}Log in om een module te openen.{% endif %}
+      </p>
+
+      {% if form.non_field_errors %}
+        <div class="mb-4 rounded-lg bg-red-100 text-red-800 px-3 py-2">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1" for="{{ form.username.id_for_label }}">Gebruikersnaam</label>
+            <input
+              type="text"
+              name="{{ form.username.html_name }}"
+              id="{{ form.username.id_for_label }}"
+              value="{{ form.username.value|default_if_none:'' }}"
+              autocomplete="username"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--groen)]"
+            />
+            {% if form.username.errors %}
+              <p class="mt-1 text-sm text-red-600">{{ form.username.errors|striptags }}</p>
+            {% endif %}
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1" for="{{ form.password.id_for_label }}">Wachtwoord</label>
+            <input
+              type="password"
+              name="{{ form.password.html_name }}"
+              id="{{ form.password.id_for_label }}"
+              autocomplete="current-password"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--groen)]"
+            />
+            {% if form.password.errors %}
+              <p class="mt-1 text-sm text-red-600">{{ form.password.errors|striptags }}</p>
+            {% endif %}
+          </div>
+
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+          <button
+            class="w-full rounded-xl bg-[var(--groen)] hover:bg-emerald-700 text-white font-semibold py-2.5 transition"
+          >
+            Inloggen
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

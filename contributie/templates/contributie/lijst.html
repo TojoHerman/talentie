@@ -1,0 +1,75 @@
+{% extends "core/base.html" %}
+{% load dicttools %} {# we use the same helper tag from Presentie: cell_get #}
+{% block title %}Contributie{% endblock %}
+
+{% block content %}
+<h2 class="text-xl font-semibold mb-3 text-red-600">Contributie</h2>
+
+{# Jaar wisselen #}
+<form method="get" class="flex items-center gap-2 mb-4">
+  <label>Jaar</label>
+  <input type="number" name="jaar" value="{{ jaar }}" class="rounded-lg px-3 py-2 text-black w-28">
+  <button class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-3 py-2 font-semibold">Toon</button>
+</form>
+
+<form method="post" class="overflow-x-auto">
+  {% csrf_token %}
+
+  <style>
+    .contr thead tr { background: #8b5e3c; color: #fff; }      /* brown header */
+    .contr th, .contr td { border-right: 1px solid rgba(255,255,255,.2); }
+    .contr th:last-child, .contr td:last-child { border-right: 0; }
+    .contr tbody tr { background: rgba(16,185,129,.12); }      /* soft green rows */
+    .contr tbody tr:nth-child(even) { background: rgba(16,185,129,.18); }
+    .contr tbody td input[type=text] {
+      width: 3.5rem; text-align: center;
+      border-radius: .5rem; border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.9); color: #111; padding: .2rem .4rem;
+    }
+    .contr tbody td input[type=checkbox] { transform: scale(1.2); }
+  </style>
+
+  <table class="contr w-full text-left rounded-xl border border-white/10">
+    <thead>
+  <tr>
+    <th class="py-2 px-3">Lid \ Maand</th>
+    {% for num, name in maanden %}
+      <th class="py-2 px-3 whitespace-nowrap">{{ name }}</th>
+    {% endfor %}
+    <th class="py-2 px-3 whitespace-nowrap">Totaal</th>
+  </tr>
+</thead>
+
+    <tbody>
+  {% for l in leden %}
+    <tr class="border-t border-white/10">
+      <td class="py-2 px-3 whitespace-nowrap">{{ l.achternaam }}, {{ l.voornaam }}</td>
+      {% for num, name in maanden %}
+        {% cell_get cell l.id num as c %}
+        <td class="py-2 px-3">
+          <input type="text"
+                 name="cb_{{ l.id }}_{{ num }}"
+                 value="{% if c and c.bedrag %}{{ c.bedrag }}{% endif %}"
+                 class="w-20 text-center rounded-lg border border-gray-300 text-black" />
+        </td>
+      {% endfor %}
+      <td class="py-2 px-3 font-semibold">
+        {% if row_totals.l_id %}{% endif %}
+        {{ row_totals|get_item:l.id|default:0 }}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td class="py-3 px-3">Geen leden gevonden.</td></tr>
+  {% endfor %}
+</tbody>
+
+  </table>
+
+  <div class="mt-4 flex gap-2">
+    <button class="rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2 font-semibold">
+      Opslaan
+    </button>
+    <a href="{% url 'dashboard' %}" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-2">← Terug naar dashboard</a>
+  </div>
+</form>
+{% endblock %}

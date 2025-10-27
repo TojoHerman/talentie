@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+{% block title %}Documenten{% endblock %}
+
+{% block content %}
+<h2 class="text-xl font-semibold mb-4">Documenten</h2>
+
+<ul class="space-y-2 mb-8">
+  {% for d in docs %}
+    <li class="rounded-lg bg-white/10 px-4 py-2 flex justify-between items-center">
+      <span>{{ d.naam }}</span>
+      <a href="{{ d.url }}" class="underline text-emerald-300 hover:text-emerald-500">Openen</a>
+    </li>
+  {% endfor %}
+</ul>
+
+<h3 class="text-lg font-semibold mb-2">Opgeslagen brieven</h3>
+<div class="overflow-x-auto rounded-xl border border-white/10">
+  <table class="w-full text-left">
+    <thead class="bg-white/10">
+      <tr>
+        <th class="py-2 px-3">Datum</th>
+        <th class="py-2 px-3">Aan</th>
+        <th class="py-2 px-3">Onderwerp</th>
+        <th class="py-2 px-3">Auteur</th>
+        <th class="py-2 px-3">Acties</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in brieven %}
+        <tr class="border-t border-white/10">
+          <td class="py-2 px-3">{{ b.datum|date:"DATE_FORMAT" }}</td>
+          <td class="py-2 px-3">{{ b.aan }}</td>
+          <td class="py-2 px-3">{{ b.onderwerp }}</td>
+          <td class="py-2 px-3">{{ b.auteur }}</td>
+          <td class="py-2 px-3">
+            <a class="rounded-lg bg-blue-600 hover:bg-blue-700 px-2 py-1 text-sm font-semibold"
+               href="{% url 'documenten:brief_bewerk' b.pk %}">Bewerken</a>
+            <a class="rounded-lg bg-[var(--groen)] hover:bg-emerald-700 px-2 py-1 text-sm font-semibold"
+               href="{% url 'documenten:brief_pdf_by_id' b.pk %}">PDF</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="py-3 px-3 opacity-80">Nog geen brieven opgeslagen.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

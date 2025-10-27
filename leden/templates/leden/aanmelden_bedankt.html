@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Bedankt{% endblock %}
+{% block content %}
+  <div class="rounded-2xl bg-white/10 p-6 max-w-xl">
+    <h2 class="text-xl font-semibold mb-2">Bedankt voor je registratie!</h2>
+    <p>Je gegevens zijn ontvangen.</p>
+    <a href="{% url 'dashboard' %}" class="inline-block mt-4 underline">Terug naar start</a>
+  </div>
+{% endblock %}

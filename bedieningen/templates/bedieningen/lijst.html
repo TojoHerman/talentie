@@ -1,0 +1,141 @@
+{% extends "core/base.html" %}
+{% block title %}Bedieningen{% endblock %}
+
+{% block content %}
+  <!-- KPIs -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+  <div class="card">
+    <div class="text-sm opacity-80">Totaal optredens</div>
+    <div class="text-2xl font-bold text-green-700">{{ totaal }}</div>
+  </div>
+</div>
+
+<!-- Search + Create -->
+<div class="flex items-center justify-between mb-4">
+  <form method="get" class="flex gap-2">
+    <input
+      type="text"
+      name="q"
+      value="{{ q }}"
+      placeholder="Zoek op event of locatie"
+      class="rounded-lg px-3 py-2 border border-gray-300 bg-white text-[var(--tekst)]"
+    />
+    <button class="rounded-lg bg-[var(--groen)] hover:brightness-90 px-3 py-2 font-semibold text-white">
+      Zoeken
+    </button>
+    {% if q %}
+      <a href="." class="rounded-lg bg-gray-200 hover:bg-gray-300 px-3 py-2 text-[var(--tekst)]">
+        Reset
+      </a>
+    {% endif %}
+  </form>
+
+  <a href="{% url 'bedieningen:bediening_nieuw' %}"
+     class="rounded-lg bg-[var(--rood)] hover:brightness-90 px-3 py-2 font-semibold text-white">
+    Nieuwe bediening
+  </a>
+</div>
+
+
+  <!-- Table -->
+<div class="table-wrapper">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left table-light">
+      <thead>
+        <tr>
+          <th>Datum</th>
+          <th>Tijd</th>
+          <th>Event</th>
+          <th>Locatie</th>
+          <th># Leden</th>
+          <th>Acties</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bedieningen %}
+          <tr>
+            <td>{{ b.datum|date:"DATE_FORMAT" }}</td>
+            <td>{{ b.tijd|time:"H:i" }}</td>
+
+            <!-- Clickable event -> opens card -->
+            <td>
+              <button
+                class="rounded-lg bg-emerald-100 hover:bg-emerald-200 px-3 py-1"
+                data-kaart-url="{% url 'bedieningen:bediening_kaart' b.id %}">
+                {{ b.event_naam }}
+              </button>
+            </td>
+
+            <td>{{ b.locatie }}</td>
+            <td>{{ b.deelnemers.count }}</td>
+            <td>
+              <a href="{% url 'bedieningen:bediening_bewerk' b.id %}"
+                 class="rounded-lg bg-blue-600 hover:bg-blue-700 px-2 py-1 text-sm font-semibold text-white">Bewerken</a>
+              <button
+                 class="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-2 py-1 text-sm font-semibold text-white ml-1"
+                 data-kaart-url="{% url 'bedieningen:bediening_kaart' b.id %}">
+                 Leden
+              </button>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="py-4 px-3.opacity-80">Nog geen optredens.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  <!-- Pagination -->
+  {% if bedieningen.paginator.num_pages > 1 %}
+    <div class="mt-4 flex items-center gap-2">
+      {% if bedieningen.has_previous %}
+        <a href="?q={{ q }}&page={{ bedieningen.previous_page_number }}" class="underline">Vorige</a>
+      {% endif %}
+      <span>Pagina {{ bedieningen.number }} van {{ bedieningen.paginator.num_pages }}</span>
+      {% if bedieningen.has_next %}
+        <a href="?q={{ q }}&page={{ bedieningen.next_page_number }}" class="underline">Volgende</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- Modal (card) -->
+  <div id="kaart-backdrop" style="display:none"
+       class="fixed inset-0 bg-black/60 z-50 flex items-start justify-center p-4">
+    <div id="kaart-card"
+         class="mt-16 w-full max-w-3xl rounded-2xl bg-[#1e1e1e] shadow-2xl border border-white/10 p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-semibold">Bediening</h3>
+        <button id="kaart-close" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20">Sluiten</button>
+      </div>
+      <div id="kaart-body" class="space-y-3">
+        <!-- content loads here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const backdrop = document.getElementById('kaart-backdrop');
+    const body = document.getElementById('kaart-body');
+    const closeBtn = document.getElementById('kaart-close');
+
+    function openKaart(url){
+      backdrop.style.display = 'flex';
+      body.innerHTML = '<div style="opacity:.7">Laden…</div>';
+      fetch(url, {headers: {"X-Requested-With":"XMLHttpRequest"}})
+        .then(r => r.text())
+        .then(html => body.innerHTML = html)
+        .catch(() => body.innerHTML = '<div style="color:#f66">Fout bij laden.</div>');
+    }
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-kaart-url]');
+      if (el){ openKaart(el.getAttribute('data-kaart-url')); }
+    });
+
+    closeBtn.addEventListener('click', () => { backdrop.style.display = 'none'; });
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) backdrop.style.display = 'none';
+    });
+  </script>
+{% endblock %}

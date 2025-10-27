@@ -1,0 +1,47 @@
+<div class="space-y-2">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div><span class="opacity-80 text-sm">Event</span><div class="font-semibold">{{ b.event_naam }}</div></div>
+    <div><span class="opacity-80 text-sm">Datum & Tijd</span>
+         <div class="font-semibold">{{ b.datum|date:"DATE_FORMAT" }} – {{ b.tijd|time:"H:i" }}</div></div>
+    <div><span class="opacity-80 text-sm">Locatie</span><div class="font-semibold">{{ b.locatie|default:"-" }}</div></div>
+  </div>
+
+  {% if b.opmerkingen %}
+    <div class="pt-2">
+      <div class="opacity-80 text-sm">Opmerkingen</div>
+      <div class="whitespace-pre-line">{{ b.opmerkingen }}</div>
+    </div>
+  {% endif %}
+
+  <div class="pt-2">
+    <div class="opacity-80 text-sm mb-1">Leden</div>
+    <div class="overflow-x-auto rounded-xl border border-white/10">
+      <table class="w-full text-left">
+        <thead class="bg-white/10">
+          <tr>
+            <th class="py-2 px-3">Naam</th>
+            <th class="py-2 px-3">Rol</th>
+            <th class="py-2 px-3">Aanwezig</th>
+            <th class="py-2 px-3">Opmerking</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in deelnemers %}
+            <tr class="border-t border-white/10 hover:bg-white/20 hover:text-black">
+              <td class="py-2 px-3">{{ d.lid.voornaam }} {{ d.lid.achternaam }}</td>
+              <td class="py-2 px-3">{{ d.rol|default:"-" }}</td>
+              <td class="py-2 px-3">{{ d.aanwezig|yesno:"Ja,Nee" }}</td>
+              <td class="py-2 px-3">{{ d.opmerking|default:"-" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="py-4 px-3 opacity-80">Geen leden geregistreerd.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pt-3">
+    <a href="{% url 'bedieningen:bediening_bewerk' b.id %}" class="rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-2 font-semibold">Bewerken</a>
+  </div>
+</div>

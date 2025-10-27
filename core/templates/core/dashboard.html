@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for t in tegels %}
+    <a href="{{ t.url }}" class="tegel {% cycle 'tegel-groen' 'tegel-rood' 'tegel-bruin' %} hover:opacity-90 transition">
+      <div class="text-xl">{{ t.naam }}</div>
+    </a>
+  {% empty %}
+    <div class="text-gray-300">
+      Je hebt nog geen toegang tot modules. Vraag een beheerder om rechten.
+    </div>
+  {% endfor %}
+
+  {# Always show the "Lid worden" button #}
+  <a href="{% url 'leden:leden_aanmelden' %}" class="tegel tegel-paars hover:opacity-90 transition">
+    <div class="text-xl text-black">Registratie Formulier</div>
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "core/base.html" %}
+{% block title %}Financiën{% endblock %}
+{% block content %}
+{% load currency %}
+
+  <!-- KPIs -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="card">
+    <div class="text-sm opacity-80">Inkomsten</div>
+    <div class="text-2xl font-bold text-green-700">SRD {{ inkomsten|srd }}</div>
+  </div>
+  <div class="card">
+    <div class="text-sm opacity-80">Uitgaven</div>
+    <div class="text-2xl font-bold text-red-700">SRD {{ uitgaven|srd }}</div>
+  </div>
+  <div class="card">
+    <div class="text-sm opacity-80">Saldo</div>
+    <div class="text-2xl font-bold text-gray-800">SRD {{ saldo|srd }}</div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
+  <form method="get" class="flex flex-wrap items-center gap-2">
+    <label class="text-xs uppercase tracking-wide opacity-70">Maand</label>{{ form.maand }}
+    <label class="text-xs uppercase tracking-wide opacity-70">Jaar</label>{{ form.jaar }}
+    {{ form.type }} {{ form.categorie }}
+    <input type="text" name="q" value="{{ form.data.q }}" placeholder="Zoek…"
+           class="rounded-lg px-3 py-2 border border-gray-300 bg-white text-[var(--tekst)]"/>
+    <button class="rounded-lg bg-[var(--groen)] hover:brightness-90 px-3 py-2 font-semibold text-white">
+      Filter
+    </button>
+    <a href="." class="rounded-lg bg-gray-200 hover:bg-gray-300 px-3 py-2 text-[var(--tekst)]">
+      Reset
+    </a>
+  </form>
+
+  <a href="{% url 'financien:transactie_nieuw' %}"
+     class="rounded-lg bg-[var(--rood)] hover:brightness-90 px-3 py-2 font-semibold text-white">
+    Nieuwe transactie
+  </a>
+</div>
+
+{% if geselecteerde_maand or geselecteerde_jaar %}
+  <p class="text-sm opacity-80 mb-3">
+    Weergave: {{ geselecteerde_maand|default:"Alle maanden" }}
+    {% if geselecteerde_jaar %}{{ geselecteerde_jaar }}{% endif %}
+  </p>
+{% endif %}
+
+
+{# --- put this just before the table --- #}
+<style>
+  /* Scoped styles for the finance table */
+  .table-fin thead tr {
+    background: #8b5e3c;           /* brown header */
+    color: #ffffff;
+  }
+  .table-fin th,
+  .table-fin td {
+    border-right: 1px solid rgba(255,255,255,0.15); /* vertical lines */
+  }
+  .table-fin th:last-child,
+  .table-fin td:last-child {
+    border-right: 0;
+  }
+  .table-fin tbody tr {
+    background: rgba(16,185,129,0.12);             /* green rows */
+  }
+  .table-fin tbody tr:nth-child(even) {
+    background: rgba(16,185,129,0.18);             /* zebra */
+  }
+  .table-fin tbody tr.uitgave {
+    background: rgba(239,68,68,0.18) !important;   /* red for expenses */
+    color: #111;
+  }
+  .table-fin tbody tr:hover {
+    filter: brightness(1.08);
+  }
+</style>
+
+<div class="overflow-x-auto rounded-xl border border-white/10">
+  <table class="table-fin w-full text-left">
+    <thead>
+      <tr>
+        <th class="py-2 px-3">Datum</th>
+        <th class="py-2 px-3">Type</th>
+        <th class="py-2 px-3">Categorie</th>
+        <th class="py-2 px-3">Bedrag (SRD)</th>
+        <th class="py-2 px-3">Omschrijving</th>
+        <th class="py-2 px-3">Koppeling</th>
+        <th class="py-2 px-3">Acties</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transacties %}
+        <tr class="border-t border-white/10 {% if t.type == 'OUT' %}uitgave{% endif %}">
+          <td class="py-2 px-3">{{ t.datum|date:"DATE_FORMAT" }}</td>
+          <td class="py-2 px-3">{{ t.get_type_display }}</td>
+          <td class="py-2 px-3">{{ t.categorie }}</td>
+          <td class="py-2 px-3">{{ t.bedrag_srd|srd }}</td>
+          <td class="py-2 px-3">{{ t.omschrijving }}</td>
+          <td class="py-2 px-3">
+            {% if t.bediening %}Bediening: {{ t.bediening.event_naam }}{% endif %}
+            {% if t.lid %}{% if t.bediening %}<br>{% endif %}Lid: {{ t.lid.voornaam }} {{ t.lid.achternaam }}{% endif %}
+          </td>
+          <td class="py-2 px-3">
+            <a href="{% url 'financien:transactie_bewerk' t.id %}"
+               class="rounded-lg bg-blue-600 hover:bg-blue-700 px-2 py-1 text-sm font-semibold">Bewerken</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="py-4 px-3 opacity-80">Geen transacties gevonden.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+  {% if transacties.paginator.num_pages > 1 %}
+    <div class="mt-4 flex items-center gap-2">
+      {% if transacties.has_previous %}<a href="?page={{ transacties.previous_page_number }}" class="underline">Vorige</a>{% endif %}
+      <span>Pagina {{ transacties.number }} van {{ transacties.paginator.num_pages }}</span>
+      {% if transacties.has_next %}<a href="?page={{ transacties.next_page_number }}" class="underline">Volgende</a>{% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

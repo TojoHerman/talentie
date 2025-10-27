@@ -1,0 +1,125 @@
+{% load static %}
+
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}Gadoe Talentie CMS{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --achtergrond:#f0fff4;   /* very light green background */
+      --groen:#6bbf59;         /* soft green accent */
+      --rood:#c53030;          /* strong red */
+      --bruin:#b7791f;         /* warm brown */
+      --tekst:#1a202c;         /* dark gray text */
+    }
+
+    body {
+      background: var(--achtergrond);
+      color: var(--tekst);
+    }
+
+    .tegel {
+      border-radius: 1rem;
+      padding:1.25rem;
+      font-weight:600;
+      color:#fff;
+    }
+
+    .tegel-groen { background:var(--groen); }
+    .tegel-rood  { background:var(--rood); }
+    .tegel-bruin { background:var(--bruin); }
+
+    /* Table/header tweaks */
+    table thead {
+      background: var(--rood);
+      color: #fff;
+    }
+
+    table tbody tr:nth-child(even) {
+      background: #e6ffed;  /* light green rows */
+    }
+
+    table tbody tr:nth-child(odd) {
+      background: #fff;     /* white rows */
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      padding: 1rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .table-light thead th {
+  background-color: #ff9999; /* deep red */
+  color: #fff;              /* white text */
+}
+
+.table-light tbody tr:nth-child(odd) {
+  background-color: #ffffff; /* white row */
+}
+
+.table-light tbody tr:nth-child(even) {
+  background-color: #f0fff4; /* light green row */
+}
+
+.table-light {
+  border-collapse: collapse;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1); /* subtle shadow */
+}
+
+.shadow-wrapper {
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+  </style>
+</head>
+
+<body class="min-h-screen">
+  <div class="max-w-6xl mx-auto p-6">
+    <header class="flex items-center justify-between mb-8">
+  <a href="{% url 'dashboard' %}" class="flex items-center gap-3">
+    <img src="{% static 'core/images/logo.png' %}" alt="Logo"
+         class="h-40 w-40 object-contain">
+    <h1 class="text-2xl font-bold">Gadoe Talentie CMS</h1>
+  </a>
+  <nav class="flex items-center gap-4 text-sm opacity-90">
+    <button type="button"
+            onclick="window.print()"
+            class="rounded-lg border border-black/20 bg-white px-3 py-1.5 font-semibold text-black hover:bg-gray-100">
+      Printen
+    </button>
+    {% if user.is_authenticated %}
+      <span>Hallo, {{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="underline">Uitloggen</button>
+      </form>
+    {% else %}
+      <a class="underline" href="{% url 'login' %}">Inloggen</a>
+    {% endif %}
+  </nav>
+
+{% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+      <div class="p-3 rounded bg-green-600/20 text-green-800">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+</header>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+{% block title %}Nieuw lid{% endblock %}
+
+{% block content %}
+  <div class="max-w-2xl mx-auto bg-white/95 text-black rounded-2xl shadow-2xl p-6">
+    <h2 class="text-2xl font-bold mb-1">Nieuw lid</h2>
+    <p class="text-sm text-gray-600 mb-6">Vul de gegevens in en sla op.</p>
+
+    {% if form.non_field_errors %}
+      <div class="mb-4 rounded-lg bg-red-100 text-red-800 px-3 py-2">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Voornaam</label>
+          {{ form.voornaam }}
+          {{ form.voornaam.errors }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Achternaam</label>
+          {{ form.achternaam }}
+          {{ form.achternaam.errors }}
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">E-mail</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Telefoon</label>
+          {{ form.telefoon }}
+          {{ form.telefoon.errors }}
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Functie</label>
+          {{ form.functie }}
+          {{ form.functie.errors }}
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">Adres</label>
+          {{ form.adres }}
+          {{ form.adres.errors }}
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Geboorte datum</label>
+          {{ form.geboorte_datum }}
+          <p class="text-xs text-gray-600 mt-1">Formaat: dd/mm/jjjj of gebruik de kalender.</p>
+          {{ form.geboorte_datum.errors }}
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Lid vanaf</label>
+          {{ form.lid_vanaf }}
+          <p class="text-xs text-gray-600 mt-1">Formaat: dd/mm/jjjj of gebruik de kalender.</p>
+          {{ form.lid_vanaf.errors }}
+        </div>
+
+        <div class="flex items-center gap-2 md:col-span-2">
+          {{ form.actief }} <label class="text-sm">Actief</label>
+          {{ form.actief.errors }}
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center gap-3">
+        <button class="rounded-xl bg-[var(--groen)] hover:bg-emerald-700 text-white font-semibold px-4 py-2">
+          Opslaan
+        </button>
+        <a href="{% url 'leden:leden_lijst' %}" class="rounded-xl bg-gray-600 hover:bg-gray-700 text-white font-semibold px-4 py-2">
+          Annuleren
+        </a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
