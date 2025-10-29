@@ -86,7 +86,8 @@
         <th class="py-2 px-3">Datum</th>
         <th class="py-2 px-3">Type</th>
         <th class="py-2 px-3">Categorie</th>
-        <th class="py-2 px-3">Bedrag (SRD)</th>
+        <th class="py-2 px-3">Inkomsten (SRD)</th>
+        <th class="py-2 px-3">Uitgaven (SRD)</th>
         <th class="py-2 px-3">Omschrijving</th>
         <th class="py-2 px-3">Koppeling</th>
         <th class="py-2 px-3">Acties</th>
@@ -98,7 +99,20 @@
           <td class="py-2 px-3">{{ t.datum|date:"DATE_FORMAT" }}</td>
           <td class="py-2 px-3">{{ t.get_type_display }}</td>
           <td class="py-2 px-3">{{ t.categorie }}</td>
-          <td class="py-2 px-3">{{ t.bedrag_srd|srd }}</td>
+          <td class="py-2 px-3 text-right">
+            {% if t.type == 'IN' %}
+              {{ t.bedrag_srd|srd }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td class="py-2 px-3 text-right">
+            {% if t.type == 'OUT' %}
+              {{ t.bedrag_srd|srd }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
           <td class="py-2 px-3">{{ t.omschrijving }}</td>
           <td class="py-2 px-3">
             {% if t.bediening %}Bediening: {{ t.bediening.event_naam }}{% endif %}
@@ -110,9 +124,17 @@
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="7" class="py-4 px-3 opacity-80">Geen transacties gevonden.</td></tr>
+        <tr><td colspan="8" class="py-4 px-3 opacity-80">Geen transacties gevonden.</td></tr>
       {% endfor %}
     </tbody>
+    <tfoot>
+      <tr class="font-semibold bg-red-600/80 text-white">
+        <td colspan="3" class="py-2 px-3">Totaal</td>
+        <td class="py-2 px-3 text-right">{{ inkomsten|srd }}</td>
+        <td class="py-2 px-3 text-right">{{ uitgaven|srd }}</td>
+        <td colspan="3" class="py-2 px-3">Saldo: {{ saldo|srd }}</td>
+      </tr>
+    </tfoot>
   </table>
 </div>
 
